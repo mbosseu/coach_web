@@ -1,8 +1,8 @@
 # Boxing Center — validation des heures coachs
 
-Application frontend + API Node.js. **Cible choisie : Vercel + PostgreSQL Supabase**, projet `jnlmnsogppsdmquvzfzy`. Recette locale et initialisation du schéma `boxing_center` terminées : voir [SUPABASE_VERCEL.md](C:/Users/PC/Desktop/coach_web/SUPABASE_VERCEL.md). Le déploiement Vercel (variables, admin, cron mail) reste à faire. SQLite reste disponible sans `.env.supabase.local`. Les permissions sont gérées par le serveur, pas par le stockage du navigateur.
+Application frontend + API Node.js. **Cible choisie : Vercel + PostgreSQL Supabase**, projet `jnlmnsogppsdmquvzfzy`. Recette locale et initialisation du schéma `boxing_center` terminées : voir [SUPABASE_VERCEL.md](SUPABASE_VERCEL.md). Le déploiement Vercel (variables, admin, cron mail) reste à faire. SQLite reste disponible sans `.env.supabase.local`. Les permissions sont gérées par le serveur, pas par le stockage du navigateur.
 
-Recette Node/SQLite antérieure : [AUDIT_PRODUCTION.md](C:/Users/PC/Desktop/coach_web/AUDIT_PRODUCTION.md). Ancien hébergement persistant : [PRODUCTION.md](C:/Users/PC/Desktop/coach_web/PRODUCTION.md).
+Recette Node/SQLite antérieure : [AUDIT_PRODUCTION.md](AUDIT_PRODUCTION.md). Ancien hébergement persistant : [PRODUCTION.md](PRODUCTION.md).
 
 ## Démarrage local
 
