@@ -8,7 +8,8 @@ const {PostgresStore,initialState}=require('../server/postgres.cjs');
 // PostgreSQL connection pool does when configured with one connection.
 async function pgFixture(dataDir){
   const database=new PGlite(dataDir);await database.waitReady;
-  await database.exec(fs.readFileSync(path.join(__dirname,'..','supabase','migrations','001_coach_platform.sql'),'utf8'));
+  const dir=path.join(__dirname,'..','supabase','migrations');
+  for(const file of fs.readdirSync(dir).filter(f=>/^\d{3}_.+\.sql$/.test(f)).sort())await database.exec(fs.readFileSync(path.join(dir,file),'utf8'));
   await database.query('INSERT INTO boxing_center.state(id,payload) VALUES(1,$1) ON CONFLICT DO NOTHING',[initialState()]);
   let tail=Promise.resolve();
   async function acquire(){let release;const prior=tail;tail=new Promise(resolve=>{release=resolve});await prior;return release}

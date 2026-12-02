@@ -51,7 +51,7 @@ test('Vercel : route API réécrite, corps JSON préparsé et cron protégé',as
   assert.equal((await c.request('index?bc_route=cron/mail')).status,401);assert.equal((await c.request('index?bc_route=cron/mail',undefined,{Authorization:'Bearer '+cfg.cronSecret})).status,200);
 });
 test('Vercel : pool limité, TLS vérifié et sortie statique en liste blanche',()=>{
-  const options=poolOptions({databaseUrl:'postgresql://user:password@example.test:6543/postgres?sslmode=require'});assert.equal(options.max,2);assert.equal(options.ssl.rejectUnauthorized,true);assert.ok(!options.connectionString.includes('sslmode'));
+  const options=poolOptions({databaseUrl:'postgresql://user:password@example.test:6543/postgres?sslmode=require'});assert.equal(options.max,3);assert.equal(options.ssl.rejectUnauthorized,true);assert.ok(!options.connectionString.includes('sslmode'));
   const config=JSON.parse(fs.readFileSync(path.join(__dirname,'..','vercel.json'),'utf8'));assert.equal(config.outputDirectory,'public');assert.equal(config.functions['api/index.js'].maxDuration,60);assert.equal(config.rewrites[0].source,'/api/:path*');
 });
 
@@ -109,8 +109,34 @@ test('Récupération : compte en attente, sans activation implicite ni fausse pr
   assert.equal((await f.store.sql.prepare('SELECT active FROM users WHERE email=?').get(p.email)).active,0);
   await c.request('session');
   const afterReset=await c.request('login',{email:p.email,password,role:'coach'});
-  assert.equal(afterReset.status,401);assert.match(afterReset.body.error,/compte n’est pas actif/);
+  assert.equal(afterReset.status,401);assert.match(afterReset.body.error,/compte n’est pas encore actif/);
   cfg.mailMode='disabled';
   const unavailable=await c.request('reset/request',{email:p.email});
   assert.equal(unavailable.status,503);assert.match(unavailable.body.error,/aucune demande d’envoi/);
+});
+test('PostgreSQL : suppression d’un coach ayant réservé et déclaré des cours',async t=>{
+  // Régression : assignments et declarations référencent users sans cascade ; la suppression échouait.
+  const f=await pgFixture();t.after(()=>f.close());
+  const cfg={root:path.resolve(__dirname,'..'),origin:'http://127.0.0.1',production:false,serverless:true,mailMode:'disabled',requireApproval:true,direction:'boxingcenter31@gmail.com'};
+  const app=createApp(cfg,{store:f.store,background:false});await listen(t,app.handler,cfg);
+  await A.createUser(f.store,profile('pg-admin-del@example.test'),'admin');
+  const admin=client(cfg);await admin.request('session');assert.equal((await admin.request('login',{email:'pg-admin-del@example.test',password:profile('').password,role:'admin'})).status,200);
+  const coach=client(cfg),p=profile('pg-coach-test@example.test');await coach.request('session');assert.equal((await coach.request('register',p)).status,201);
+  const id=(await f.store.sql.prepare('SELECT id FROM users WHERE email=?').get(p.email)).id;
+  assert.equal((await admin.request('action',{action:'accountStatus',id,active:true,reason:'Compte de test'})).status,200);
+  assert.equal((await coach.request('login',{email:p.email,password:p.password,role:'coach'})).status,200);
+  const course=BC.courses(await f.store.load(),'minimes','2026-09').find(c=>c.selectable).id;
+  assert.equal((await coach.request('action',{action:'toggle',id:course,period:'2026-09'})).status,200);
+  assert.equal((await coach.request('action',{action:'addClub',target:'minimes',period:'2026-09'})).status,200);
+  assert.equal((await coach.request('action',{action:'validate',period:'2026-09'})).status,200);
+  assert.equal((await f.store.sql.prepare('SELECT count(*) AS n FROM assignments WHERE coach_id=?').get(id)).n>0,true);
+  assert.equal((await f.store.sql.prepare('SELECT count(*) AS n FROM declarations WHERE coach_id=?').get(id)).n>0,true);
+  const deleted=await admin.request('action',{action:'deleteAccount',id,reason:'Suppression du compte de test'});
+  assert.equal(deleted.status,200,JSON.stringify(deleted.body));
+  assert.equal(await f.store.sql.prepare('SELECT id FROM users WHERE id=?').get(id),undefined);
+  assert.equal(Number((await f.store.sql.prepare('SELECT count(*) AS n FROM assignments WHERE coach_id=?').get(id)).n),0);
+  assert.equal(Number((await f.store.sql.prepare('SELECT count(*) AS n FROM declarations WHERE coach_id=?').get(id)).n),0);
+  const db=await f.store.load();assert.equal(db.declarations.some(d=>d.coachId===id),false);assert.equal(Object.values(db.assignments).some(a=>a.coachId===id),false);
+  assert.ok(db.audit.some(a=>a.action==='Suppression du compte coach'));
+  assert.equal((await coach.request('state')).status,401);
 });

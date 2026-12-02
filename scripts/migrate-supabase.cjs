@@ -9,7 +9,9 @@ const {PostgresStore,initialState}=require('../server/postgres.cjs');
   const store=new PostgresStore(cfg);
   store.pool.options.connectionTimeoutMillis=30000;
   try{
-    await store.pool.query(fs.readFileSync(path.join(cfg.root,'supabase','migrations','001_coach_platform.sql'),'utf8'));
+    // Applique toutes les migrations dans l'ordre (001, 002…), pas seulement la première.
+    const dir=path.join(cfg.root,'supabase','migrations');
+    for(const file of fs.readdirSync(dir).filter(f=>/^\d{3}_.+\.sql$/.test(f)).sort())await store.pool.query(fs.readFileSync(path.join(dir,file),'utf8'));
     await store.pool.query('INSERT INTO boxing_center.state(id,payload) VALUES(1,$1) ON CONFLICT(id) DO NOTHING',[initialState()]);
     await store.ready();console.log('Schéma privé boxing_center initialisé. Aucun compte ni donnée de démonstration importé.');
   }finally{await store.close()}

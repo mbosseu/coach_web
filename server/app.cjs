@@ -171,6 +171,10 @@ function createApp(cfg,{store,fetcher=fetch,background=!cfg.serverless,defer}={}
               (await store.sql.prepare('DELETE FROM sessions WHERE user_id=?').run(coach.id));
               (await invalidateResets(coach.id));
               (await store.sql.prepare('DELETE FROM outbox WHERE owner_id=?').run(coach.id));
+              // Les tables assignments et declarations référencent users sans suppression en cascade :
+              // sans ces deux lignes, tout coach ayant réservé ou déclaré un cours ne pouvait pas être supprimé.
+              (await store.sql.prepare('DELETE FROM assignments WHERE coach_id=?').run(coach.id));
+              (await store.sql.prepare('DELETE FROM declarations WHERE coach_id=?').run(coach.id));
               (await store.sql.prepare('DELETE FROM users WHERE id=?').run(coach.id));
               for(const [cid,a]of Object.entries(db.assignments))if(a.coachId===coach.id)delete db.assignments[cid];
               for(const type of ['baskets','drafts'])for(const key of Object.keys(db[type]))if(key.startsWith(coach.id+':'))delete db[type][key];
