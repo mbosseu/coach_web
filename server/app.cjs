@@ -7,7 +7,7 @@ const {randomUUID,timingSafeEqual}=require('node:crypto');
 const BC=require('../model.js');
 const A=require('./auth.cjs');
 const {queueDeclaration,message,dispatch,drain,cleanup}=require('./mail.cjs');
-const files=new Set(['index.html','styles.css','login.css','theme-light.css','readability.css','final-audit.css','product-polish.css','compliance.css','schedule-data.js','model.js','frontend.js','export-utils.js']);
+const files=new Set(['index.html','styles.css','login.css','theme-light.css','readability.css','final-audit.css','product-polish.css','compliance.css','design-system.css','schedule-data.js','model.js','frontend.js','export-utils.js']);
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp'};
 const period=p=>{if(typeof p!=='string'||!/^20\d{2}-(0[1-9]|1[0-2])$/.test(p))throw A.fail('Période invalide.');return p};
 const string=(value,name,max=200)=>{if(typeof value!=='string'||!value.trim()||value.length>max)throw A.fail(`${name} invalide.`);return value.trim()};

@@ -1,0 +1,193 @@
+/* Boxing Center — système de design (couche finale, chargée après toutes les autres).
+ * Principes appliqués : voir REFONTE-UI.md. Une seule source pour les couleurs, ombres,
+ * typographie et espacements ; les anciennes variables sont ramenées sur ces jetons. */
+
+/* ---------- 1. Jetons ---------- */
+:root{
+  /* Neutres légèrement bleutés (teinte 222), jamais un gris pur */
+  --n-0:#ffffff;--n-25:#fafbfd;--n-50:#f4f6fa;--n-100:#eceff5;--n-200:#dde2ec;--n-300:#c6cddb;
+  --n-400:#98a2b7;--n-500:#6c778f;--n-600:#4f5a73;--n-700:#38435a;--n-800:#232d42;--n-900:#141c2e;
+  /* Navy de marque (teinte 219) et violet (teinte 256) : une seule teinte par couleur */
+  --navy-900:#101d35;--navy-800:#1a2b49;--navy-700:#26395d;--navy-600:#354b74;
+  --violet-50:#f4f1ff;--violet-100:#e9e3ff;--violet-200:#d5caff;--violet-300:#bcaafb;
+  --violet-400:#a68df5;--violet-500:#8b6ee8;--violet-600:#7355d4;--violet-700:#5c41b2;--violet-800:#46328a;
+  /* Sur fond sombre, le violet est adouci (moins saturé, plus clair) */
+  --violet-on-dark:#bdb0f0;--violet-on-dark-strong:#a99be6;
+  /* États */
+  --green-50:#ebf7f1;--green-200:#b9e3cd;--green-600:#1e7a55;--green-700:#175f43;
+  --red-50:#fdf0f2;--red-200:#f3c3cc;--red-600:#c2344d;--red-700:#9f263c;
+  --amber-50:#fff7e6;--amber-200:#efd9a6;--amber-700:#7d5512;
+  /* Ombres superposées : plusieurs couches fines plutôt qu'une grosse */
+  --shadow-sm:0 1px 1px rgba(16,29,53,.04),0 1px 3px rgba(16,29,53,.06);
+  --shadow-md:0 1px 2px rgba(16,29,53,.04),0 3px 8px rgba(16,29,53,.05),0 10px 22px rgba(16,29,53,.05);
+  --shadow-lg:0 2px 4px rgba(16,29,53,.05),0 10px 20px rgba(16,29,53,.08),0 28px 56px rgba(16,29,53,.13);
+  --ring:0 0 0 3px color-mix(in srgb,var(--violet-500) 35%,transparent);
+  /* Rayons, rythme */
+  --radius-sm:8px;--radius:12px;--radius-lg:16px;
+  --ease-out:cubic-bezier(.2,.8,.2,1);--ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+/* Anciennes variables ramenées sur les jetons (les 7 feuilles précédentes s'alignent) */
+:root{
+  --bc-bg:var(--n-50);--bc-border:var(--n-200);--bc-muted:var(--n-600);--bc-navy:var(--navy-900);
+  --bc-purple-dark:var(--violet-600);--bc-purple:var(--violet-400);--bc-text:var(--n-800);
+  --bc-copy:var(--n-600);--bc-ink:var(--n-900);--bc-line:var(--n-200);--bc-navy-deep:var(--navy-900);
+  --bc-purple-soft:var(--violet-50);--bc-soft:var(--n-25);--bc-surface:var(--n-0);--bc-white:var(--n-0);
+}
+
+/* ---------- 2. Typographie ---------- */
+body.logged-in{background:var(--n-50);color:var(--n-800);font-weight:400}
+/* Texte courant en régulier : le gras est réservé aux titres et aux chiffres clés */
+body.logged-in :is(p,td,li,.muted,.empty span,.notice p,.source-note){font-weight:400}
+body.logged-in .alert{font-weight:400!important}
+body.logged-in .alert strong{font-weight:600}
+/* Titres : interligne plus serré que le texte courant, plus d'espace au-dessus qu'en dessous */
+body.logged-in :is(h1,h2,h3){line-height:1.2;letter-spacing:-.01em;color:var(--n-900)}
+body.logged-in h1{line-height:1.12;letter-spacing:-.02em}
+body.logged-in :is(p,.muted,td,li){line-height:1.55}
+body.logged-in :is(.section,.clubs-section,.section-heading){margin-top:40px}
+body.logged-in :is(.panel-heading,.section-heading){margin-bottom:14px}
+/* Écart titre → sous-titre calé sur la hauteur du plus petit texte */
+body.logged-in :is(h1,h2,h3)+:is(p,.muted){margin-top:.4em}
+/* Les longs paragraphes restent alignés à gauche */
+body :is(.page-heading p,.notice p,.module-copy p,.modal-box p,.source-note,.login-intro p,.login-visual p){text-align:left}
+/* Le focus programmatique (après navigation) ne dessine plus de cadre ; le clavier garde un anneau net */
+body.logged-in :focus-visible{outline:none!important;box-shadow:var(--ring)!important;border-radius:var(--radius-sm)}
+/* Les titres ciblés par programme (tabindex="-1") ne sont pas interactifs : jamais de cadre */
+body [tabindex="-1"]:is(:focus,:focus-visible),body :is(h1,h2):is(:focus,:focus-visible){outline:none!important;box-shadow:none!important}
+
+/* Libellés en casse de phrase (plus de MAJUSCULES forcées) */
+body :is(.eyebrow,.side-label,.app-nav-label,.app-sidebar-caption,.table th,.info-list span,.agenda-date span,.checklist-title span){
+  text-transform:none!important;letter-spacing:0!important}
+body.logged-in .eyebrow{font-size:13px;font-weight:600;color:var(--violet-600);margin-bottom:6px}
+body .eyebrow::first-letter{text-transform:uppercase}
+body.logged-in .app-nav-label{font-size:12px!important;font-weight:600!important;color:var(--n-500)!important}
+body.logged-in .app-sidebar-caption{font-size:12px;color:var(--n-500)}
+body.logged-in .table th{font-size:12.5px;font-weight:600;color:var(--n-600)}
+
+/* ---------- 3. Surfaces et ombres ---------- */
+body.logged-in :is(.card,.panel){background:var(--n-0);border-color:var(--n-200);box-shadow:var(--shadow-sm);border-radius:var(--radius-lg)}
+/* Plus de padding sur les côtés qu'en haut */
+body.logged-in :is(.card,.panel){padding:20px 24px}
+body.logged-in .metric-card{padding:18px 22px}
+body.logged-in .modal{background:color-mix(in srgb,var(--navy-900) 52%,transparent);backdrop-filter:blur(3px)}
+body.logged-in .modal-box{box-shadow:var(--shadow-lg)!important;border-radius:var(--radius-lg);padding:26px 30px}
+.toast{box-shadow:var(--shadow-lg);border-radius:var(--radius);padding:14px 20px}
+body.logged-in :is(.alert,.notice){padding:12px 18px;border-radius:var(--radius)}
+
+/* ---------- 4. Boutons ---------- */
+/* Le texte occupe la moitié de la hauteur : 40 px de haut pour une ligne de 20 px */
+body .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+  min-height:40px;padding:0 18px;line-height:20px;font-size:14px;font-weight:600;border-radius:10px}
+body.logged-in .btn{min-height:40px;font-size:14px}
+body .btn.small{min-height:32px;padding:0 14px;line-height:16px;font-size:13px}
+body.logged-in .btn.small{min-height:32px;font-size:13px}
+body.logged-in .btn:not(.primary):not(.danger){background:var(--n-0);border:1px solid var(--n-200);color:var(--n-800);box-shadow:var(--shadow-sm)}
+body.logged-in .btn:not(.primary):not(.danger):hover{background:var(--n-25);border-color:var(--n-300)}
+body.logged-in .btn.primary{background:var(--navy-900);border-color:var(--navy-900);color:var(--n-0);box-shadow:var(--shadow-sm)}
+body.logged-in .btn.primary:hover{background:var(--navy-800);border-color:var(--navy-800)}
+/* Sur fond navy, le bouton principal passe au violet adouci */
+body.logged-in :is(.module-copy,.declaration-module) .btn.primary{background:var(--violet-on-dark);border-color:var(--violet-on-dark);color:var(--navy-900)}
+body.logged-in .btn.danger{background:var(--red-50);border:1px solid var(--red-200);color:var(--red-700);box-shadow:none}
+body.logged-in .btn.danger:hover{background:#fbe3e7;border-color:var(--red-600)}
+/* L'action destructive est éloignée d'« Enregistrer » : elle part à gauche */
+body .modal-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end!important;margin-top:24px}
+body .modal-actions>.btn.danger:first-child:not(:last-child){margin-right:auto}
+/* Retour en moins de 400 ms : indicateur discret si la réponse tarde */
+body .btn[aria-busy="true"]::after{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;
+  border-right-color:transparent;opacity:0;animation:ds-spin .7s linear infinite,ds-show .15s .3s forwards}
+/* Gros et proche : cibles tactiles d'au moins 44 px */
+@media (pointer:coarse){body .btn{min-height:44px;line-height:22px}body .btn.small{min-height:40px;line-height:20px}
+  body.logged-in .agenda-lesson{min-height:52px}body.logged-in :is(.day-tab,.app-nav button,.app-nav a){min-height:44px}}
+
+/* ---------- 5. Champs ---------- */
+body.logged-in :is(.input,.select,textarea){border-color:var(--n-300);border-radius:10px;padding:0 14px;min-height:42px;color:var(--n-900)}
+body.logged-in textarea{padding:10px 14px}
+body.logged-in :is(.input,.select,textarea):focus{border-color:var(--violet-500)!important;box-shadow:var(--ring)!important;outline:none}
+body.logged-in .form-group label,body.logged-in label{font-size:13px;font-weight:600;color:var(--n-700)}
+body.logged-in ::placeholder{color:var(--n-400)}
+
+/* ---------- 6. Badges et cartes de cours ---------- */
+body.logged-in .pill{padding:3px 11px;border-radius:999px;font-weight:600}
+/* Sur fond coloré, le texte prend une nuance foncée de la couleur au lieu du noir */
+body.logged-in .agenda-lesson strong{color:color-mix(in srgb,var(--course-color,#7355d4) 34%,#0f1729)!important}
+body.logged-in :is(.agenda-lesson small,.agenda-lesson .lesson-time){color:color-mix(in srgb,var(--course-color,#7355d4) 42%,#34405a)!important}
+body.logged-in .agenda-lesson .discipline-badge{background:color-mix(in srgb,var(--course-color,#7355d4) 20%,#fff)!important;
+  color:color-mix(in srgb,var(--course-color,#7355d4) 48%,#0f1729)!important;font-weight:600}
+body.logged-in .course-state{color:var(--green-700);border-top-color:color-mix(in srgb,var(--green-600) 20%,transparent)}
+body.logged-in .agenda-lesson{border-radius:var(--radius);transition:none}
+body.logged-in .agenda-lesson.selected{outline-color:var(--violet-600)!important;border-color:var(--violet-600)!important}
+
+/* ---------- 7. Tableaux ---------- */
+body.logged-in .table :is(th,td){padding:12px 16px;vertical-align:baseline}
+/* Les chiffres sont alignés à droite et à chasse fixe pour que les colonnes s'alignent */
+body.logged-in :is(.table.num-3 :is(th,td):nth-child(3),.table.num-4 :is(th,td):nth-child(4),.table.num-6 :is(th,td):nth-child(6)){
+  text-align:right;font-variant-numeric:tabular-nums}
+body.logged-in :is(.stat,.summary-total strong,.metric-card .stat){font-variant-numeric:tabular-nums}
+
+/* ---------- 8. Alignement sur la ligne de base ---------- */
+body.logged-in :is(.summary-total,.check-row,.activity-list>div>div){align-items:baseline}
+body.logged-in .summary-total{display:flex;gap:6px}
+
+/* ---------- 9. États vides : toujours une action ---------- */
+body.logged-in .empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:32px 24px;text-align:center;
+  border:1px dashed var(--n-300);border-radius:var(--radius-lg);background:var(--n-25)}
+body.logged-in .empty strong{color:var(--n-900);font-weight:600}
+body.logged-in .empty span{color:var(--n-600);max-width:46ch}
+body.logged-in .empty .empty-action{margin-top:12px}
+
+/* ---------- 10. Menu ---------- */
+body.logged-in .app-nav-label{margin-top:18px!important}
+
+/* ---------- 11. Page d'accueil : un appel à l'action nettement plus gros ---------- */
+body .login-submit{min-height:56px;font-size:16px;line-height:28px;padding:0 28px;border-radius:14px;
+  background:var(--violet-on-dark);border-color:var(--violet-on-dark);color:var(--navy-900);font-weight:700}
+body .login-submit:hover{background:var(--violet-on-dark-strong);border-color:var(--violet-on-dark-strong)}
+body:not(.logged-in) .auth-role-tab[aria-selected="true"]{background:var(--violet-on-dark)!important;color:var(--navy-900)!important}
+
+/* ---------- 12. Mobile : action principale collante, à portée de pouce ---------- */
+.ds-mobile-cta{display:none}
+@media (max-width:760px){
+  body.logged-in .ds-mobile-cta{display:block;position:fixed;left:16px;right:16px;bottom:16px;z-index:30}
+  body.logged-in .ds-mobile-cta .btn{width:100%;min-height:52px;font-size:15px;line-height:26px;box-shadow:var(--shadow-lg)}
+  body.logged-in .ds-mobile-cta .btn:disabled{display:none}
+  body.logged-in .ds-mobile-spacer{height:84px}
+  /* Le bouton d'aide remonte au-dessus de l'action collante pour ne jamais la masquer */
+  body.logged-in:has(.ds-mobile-cta .btn:not(:disabled)) .tour-fab{bottom:84px!important}
+  /* Les notifications laissent la place au bouton d'aide et à l'action collante */
+  body.logged-in .toast{right:76px!important}
+  body.logged-in:has(.ds-mobile-cta .btn:not(:disabled)) .toast{bottom:84px!important}
+}
+/* Dans les listes, « Supprimer » est tenu à distance des autres actions de la ligne */
+body.logged-in .table td .btn.danger{margin-left:20px}
+body.logged-in .table td:last-child{white-space:nowrap}
+
+/* ---------- 13. Mouvement ---------- */
+@keyframes ds-spin{to{transform:rotate(360deg)}}
+@keyframes ds-show{to{opacity:1}}
+@keyframes ds-mask-in{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes ds-wipe-in{from{clip-path:inset(0 100% 0 0 round 12px)}to{clip-path:inset(0 0 0 0 round 12px)}}
+@keyframes ds-grow{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+@keyframes ds-pulse{0%{box-shadow:var(--shadow-lg),0 0 0 0 color-mix(in srgb,var(--green-600) 45%,transparent)}
+  100%{box-shadow:var(--shadow-lg),0 0 0 14px transparent}}
+@keyframes ds-pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes ds-blur-in{from{filter:blur(4px);opacity:0}to{filter:none;opacity:1}}
+@keyframes ds-bounce-end{0%,100%{transform:none}35%{transform:translateX(-14px)}65%{transform:translateX(4px)}}
+@keyframes ds-bounce-start{0%,100%{transform:none}35%{transform:translateX(14px)}65%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:no-preference){
+  /* Entrée de page par masque (uniquement au changement de page, pas à chaque mise à jour) */
+  body.logged-in .content.ds-enter>*{animation:ds-mask-in .32s var(--ease-out) both}
+  body.logged-in .content.ds-enter>*:nth-child(2){animation-delay:.03s}
+  body.logged-in .content.ds-enter>*:nth-child(3){animation-delay:.06s}
+  /* Le dialogue grandit au lieu d'apparaître d'un coup */
+  body .modal-box.ds-enter{animation:ds-grow .22s var(--ease-out) both}
+  /* Réussite : balayage d'entrée puis petite pulsation */
+  .toast:not(.error){animation:ds-wipe-in .3s var(--ease-out) both,ds-pulse .9s .25s ease-out 1!important}
+  .toast.error{animation:ds-wipe-in .3s var(--ease-out) both!important}
+  body.logged-in .pill.ds-success,body.logged-in .ds-success{animation:ds-pop .45s var(--ease-spring) 1}
+  /* Icônes enchaînées avec un léger flou ; la sélection d'un cours, fréquente, reste instantanée */
+  body.logged-in .course-state{animation:ds-blur-in .14s ease-out both}
+  body .navigation-close svg,body .navigation-toggle svg{animation:ds-blur-in .18s ease-out both}
+  /* Bout de course : résistance élastique au lieu d'un arrêt sec */
+  body.logged-in .ds-bounce-end{animation:ds-bounce-end .38s var(--ease-out)}
+  body.logged-in .ds-bounce-start{animation:ds-bounce-start .38s var(--ease-out)}
+}

@@ -1,6 +1,6 @@
 # Refonte de l'interface — plan de travail
 
-Branche : `design/refonte-interface`. Rien n'est encore modifié dans le code ni déployé.
+Branche : `design/refonte-interface`, publiée en production le 03/12/2026.
 
 ## Constat (03/12/2026)
 
@@ -49,3 +49,14 @@ Branche : `design/refonte-interface`. Rien n'est encore modifié dans le code ni
 | Loi de Fitts | Cibles ≥ 44 px ; barre d'action collante en bas sur mobile pour « Valider ma sélection » |
 | Loi de Hick | Regrouper les entrées secondaires du menu direction |
 | Seuil de Doherty (< 400 ms) | Indicateur sur les boutons `aria-busy` ; interface optimiste conservée |
+
+## Réalisé
+
+- `design-system.css` (chargé en dernier, ajouté à la liste blanche du serveur et du build Vercel).
+- `frontend.js` : états vides avec action, libellés explicites des dialogues, colonnes chiffrées alignées à droite, menus allégés (coach 2 groupes, direction Pilotage/Suivi), un seul bouton principal sur le tableau de bord coach, bouton « Valider ma sélection » collant sur mobile, entrée par masque au changement de page, dialogue qui grandit à l'ouverture, rebond élastique en bout de balayage des jours.
+- Lisibilité corrigée au passage : badges de discipline (texte blanc sur gris clair, contraste ~1,5:1 → ~4,9:1), cadre de focus parasite autour des titres, chevauchement du bouton d'aide sur mobile.
+
+## Non fait (volontairement)
+
+- Mode sombre complet : l'application est claire ; le principe « adoucir la couleur de marque » est appliqué aux surfaces sombres existantes (connexion, module navy).
+- Les 7 anciennes feuilles ne sont pas fusionnées : la nouvelle couche les recouvre ; une fusion serait une étape de nettoyage séparée.
