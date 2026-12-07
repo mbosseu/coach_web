@@ -134,7 +134,7 @@
   const a='etats-mma';
   add(a,[1,2,4,5],'Accès libre','18:00','19:00','free');
   add(a,[3,6],'Asso MMA enfants (10–16 ans)','18:00','19:00','jeunes','MMA');
-  add(a,[1,5],'Jiu-jitsu brésilien','18:20','19:00','jjb','Jiu-jitsu brésilien');
+  add(a,[1,5],'Grappling','18:20','19:30','grappling','Grappling'); // correction : le visuel officiel indiquait à tort du jiu-jitsu brésilien 18:20-19:00
   add(a,[2,4],'Grappling','18:20','19:00','grappling','Grappling');
   add(a,[3,6],'Accès libre','18:20','19:00','free');
   add(a,[1,2,4,5],'Asso MMA','19:40','21:00','mma','MMA');
